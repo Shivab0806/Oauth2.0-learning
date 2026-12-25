@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker Dashboard</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body class="dashboard-page">
+
+<header>
+    <h2>💳 Expense Tracker</h2>
+    <span th:text="${username}">Username</span>
+</header>
+
+<main class="dashboard">
+
+    <h1>Welcome to your Dashboard 👋</h1>
+    <p>Manage your banking services in one place.</p>
+
+    <section class="cards">
+
+        <div class="card">
+            <h3>💰 My Account Balance</h3>
+            <p>View your account balance securely.</p>
+            <a class="btn" href="/api/tracke/user-balance">
+                View Balance
+            </a>
+        </div>
+
+        <div class="card">
+            <h3>🏦 Bank Balance</h3>
+            <p>Access bank information using service authentication.</p>
+            <a class="btn" href="/api/tracke/bank-balance">
+                View Bank Balance
+            </a>
+        </div>
+
+        <div class="card">
+            <h3>📊 Admin Reports</h3>
+            <p>Access administrator reports.</p>
+            <a class="btn" href="/api/tracke/admin-reports">
+                View Reports
+            </a>
+        </div>
+
+    </section>
+
+</main>
+
+</body>
+</html>

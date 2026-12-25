@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: employee-api
+
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          issuer-uri: http://localhost:8080/realms/employee-realm
+
+server:
+  port: 8081
