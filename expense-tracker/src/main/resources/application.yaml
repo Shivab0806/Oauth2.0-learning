@@ -6,8 +6,8 @@ spring:
       client:
         registration:
           banking:
-            client-id: ${EXPENSE_CLIENT_ID:expense-client}
-            client-secret: ${EXPENSE_CLIENT_SECRET}
+            client-id: ${app.oauth2.client-id}
+            client-secret: ${app.oauth2.client-secret}
             authorization-grant-type: client_credentials
             client-authentication-method: client_secret_basic
             scope: account.read
@@ -38,4 +38,9 @@ logging:
       springframework:
         security: DEBUG
 
+app:
+  oauth2:
+    issuer: ${OAUTH2_ISSUER:http://localhost:9000}
+    client-id: ${EXPENSE_CLIENT_ID:expense-client}
+    client-secret: ${EXPENSE_CLIENT_SECRET}
 

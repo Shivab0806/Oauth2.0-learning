@@ -30,7 +30,7 @@ import org.springframework.security.oauth2.server.authorization.settings.TokenSe
 import org.springframework.security.oauth2.server.authorization.token.JwtEncodingContext;
 import org.springframework.security.oauth2.server.authorization.token.OAuth2TokenCustomizer;
 import org.springframework.security.provisioning.InMemoryUserDetailsManager;
-import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
@@ -51,46 +51,14 @@ import java.util.stream.Collectors;
 
 @Configuration
 @EnableWebSecurity
+@EnableConfigurationProperties(OAuth2Properties.class)
 public class AuthorizationServerConfig {
 
-    @Value("${oauth2.issuer:http://localhost:9000}")
-    private String issuer;
+    private final OAuth2Properties properties;
 
-    @Value("${oauth2.clients.expense.id:expense-client}")
-    private String expenseClientId;
-
-    @Value("${oauth2.clients.expense.secret}")
-    private String expenseClientSecret;
-
-    @Value("${oauth2.clients.user.id:expense-user-client}")
-    private String userClientId;
-
-    @Value("${oauth2.clients.user.secret}")
-    private String userClientSecret;
-
-    @Value("${oauth2.clients.user.redirect-uri:http://127.0.0.1:8082/login/oauth2/code/banking-user}")
-    private String userClientRedirectUri;
-
-    @Value("${oauth2.admin.username:admin}")
-    private String adminUsername;
-
-    @Value("${oauth2.admin.password}")
-    private String adminPassword;
-
-    @Value("${oauth2.user.username:user}")
-    private String userUsername;
-
-    @Value("${oauth2.user.password}")
-    private String userPassword;
-
-    @Value("${oauth2.signing.private-key-base64:}")
-    private String signingPrivateKeyBase64;
-
-    @Value("${oauth2.signing.public-key-base64:}")
-    private String signingPublicKeyBase64;
-
-    @Value("${oauth2.signing.key-id:oauth2-signing-key}")
-    private String signingKeyId;
+    public AuthorizationServerConfig(OAuth2Properties properties) {
+        this.properties = properties;
+    }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
@@ -136,13 +104,13 @@ public class AuthorizationServerConfig {
     }
     @Bean
     public UserDetailsService userDetailsService(PasswordEncoder passwordEncoder) {
-        UserDetails admin = User.withUsername(adminUsername)
-                .password(passwordEncoder.encode(adminPassword))
+        UserDetails admin = User.withUsername(properties.admin().username())
+                .password(passwordEncoder.encode(properties.admin().password()))
                 .roles("ADMIN")
                 .build();
 
-        UserDetails regularUser = User.withUsername(userUsername)
-                .password(passwordEncoder.encode(userPassword))
+        UserDetails regularUser = User.withUsername(properties.user().username())
+                .password(passwordEncoder.encode(properties.user().password()))
                 .roles("USER")
                 .build();
 
@@ -154,8 +122,8 @@ public class AuthorizationServerConfig {
 
         RegisteredClient client = RegisteredClient
                 .withId(UUID.randomUUID().toString())
-                .clientId(expenseClientId)
-                .clientSecret(passwordEncoder.encode(expenseClientSecret))
+                .clientId(properties.clients().expense().id())
+                .clientSecret(passwordEncoder.encode(properties.clients().expense().secret()))
                 .clientAuthenticationMethod(
                         ClientAuthenticationMethod.CLIENT_SECRET_BASIC
                 )
@@ -173,8 +141,8 @@ public class AuthorizationServerConfig {
 
         RegisteredClient userClient = RegisteredClient
                 .withId(UUID.randomUUID().toString())
-                .clientId(userClientId)
-                .clientSecret(passwordEncoder.encode(userClientSecret))
+                .clientId(properties.clients().user().id())
+                .clientSecret(passwordEncoder.encode(properties.clients().user().secret()))
                 .clientAuthenticationMethod(
                         ClientAuthenticationMethod.CLIENT_SECRET_BASIC
                 )
@@ -185,7 +153,7 @@ public class AuthorizationServerConfig {
                         AuthorizationGrantType.REFRESH_TOKEN
                 )
                 .redirectUri(
-                        userClientRedirectUri
+                        properties.clients().user().redirectUri()
                 )
                 .scope(OidcScopes.OPENID)
                 .scope(OidcScopes.PROFILE)
@@ -222,11 +190,12 @@ public class AuthorizationServerConfig {
 
     private RSAKey generateRsa() {
 
-        if (!signingPrivateKeyBase64.isBlank() && !signingPublicKeyBase64.isBlank()) {
+        if (!properties.signing().privateKeyBase64().isBlank()
+                && !properties.signing().publicKeyBase64().isBlank()) {
             return KeyGeneratorUtils.loadRsaKey(
-                    signingPrivateKeyBase64,
-                    signingPublicKeyBase64,
-                    signingKeyId
+                    properties.signing().privateKeyBase64(),
+                    properties.signing().publicKeyBase64(),
+                    properties.signing().keyId()
             );
         }
 
@@ -238,14 +207,14 @@ public class AuthorizationServerConfig {
 
         return new RSAKey.Builder(publicKey)
                 .privateKey(privateKey)
-                .keyID(signingKeyId)
+                .keyID(properties.signing().keyId())
                 .build();
     }
 
     @Bean
     public AuthorizationServerSettings authorizationServerSettings() {
         return AuthorizationServerSettings.builder()
-                .issuer(issuer)
+                .issuer(properties.issuer())
                 .build();
     }
 
