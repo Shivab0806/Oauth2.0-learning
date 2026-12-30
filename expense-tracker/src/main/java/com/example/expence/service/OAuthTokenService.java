@@ -3,6 +3,7 @@ package com.example.expence.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
@@ -15,6 +16,15 @@ public class OAuthTokenService {
     @Autowired
     private RestClient restClient;
 
+    @Value("${spring.security.oauth2.client.registration.banking.client-id}")
+    private String clientId;
+
+    @Value("${spring.security.oauth2.client.registration.banking.client-secret}")
+    private String clientSecret;
+
+    @Value("${OAUTH2_ISSUER:http://localhost:9000}")
+    private String issuer;
+
     public String getOauthAccessToken() {
 
         MultiValueMap<String, String> body =
@@ -24,10 +34,10 @@ public class OAuthTokenService {
         body.add("scope", "account.read");
 
         Map response = restClient.post()
-                .uri("http://localhost:9000/oauth2/token")
+                .uri(issuer + "/oauth2/token")
                 .headers(headers -> headers.setBasicAuth(
-                        "expense-client",
-                        "expense-secret"
+                        clientId,
+                        clientSecret
                 ))
                 .contentType(MediaType.APPLICATION_FORM_URLENCODED)
                 .body(body)

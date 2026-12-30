@@ -1,6 +1,14 @@
 spring:
   application:
     name: Oauth2.0
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_OAUTH_CLIENT_ID}
+            client-secret: ${GOOGLE_OAUTH_CLIENT_SECRET}
+            scope: openid, profile, email
 
 server:
   port: 9000
@@ -8,5 +16,25 @@ server:
 logging:
   level:
     org:
-      springframework:
-        security: DEBUG
+      springframework.security: INFO
+
+oauth2:
+  issuer: ${OAUTH2_ISSUER:http://localhost:9000}
+  signing:
+    private-key-base64: ${OAUTH2_SIGNING_PRIVATE_KEY_BASE64:}
+    public-key-base64: ${OAUTH2_SIGNING_PUBLIC_KEY_BASE64:}
+    key-id: ${OAUTH2_SIGNING_KEY_ID:oauth2-signing-key}
+  admin:
+    username: ${OAUTH2_ADMIN_USERNAME:admin}
+    password: ${OAUTH2_ADMIN_PASSWORD}
+  user:
+    username: ${OAUTH2_USER_USERNAME:user}
+    password: ${OAUTH2_USER_PASSWORD}
+  clients:
+    expense:
+      id: ${EXPENSE_CLIENT_ID:expense-client}
+      secret: ${EXPENSE_CLIENT_SECRET}
+    user:
+      id: ${EXPENSE_USER_CLIENT_ID:expense-user-client}
+      secret: ${EXPENSE_USER_CLIENT_SECRET}
+      redirect-uri: ${EXPENSE_USER_REDIRECT_URI:http://127.0.0.1:8082/login/oauth2/code/banking-user}
